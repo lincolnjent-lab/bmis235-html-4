@@ -1,270 +1,71 @@
-<!DOCTYPE html>
-<!--
-  Author: LINCOLN JENT
-  GU username: YOUR-GU-USERNAME
-  Course: BMIS 235 - HTML-3
--->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="LINCOLN JENT">
-<title>Home</title>
-<link rel="stylesheet" href="styles.css">
-
-<style>
-    body {
-        margin: 0;
-        text-align: center;
-        background: #fff8ec;
-        color: #2b1a10;
-        font-family: Georgia, "Times New Roman", serif;
-        line-height: 1.6;
-    }
-
-    h1, h2 {
-        color: #2b1a10;
-        text-align: center;
-    }
-
-    ul, li {
-        list-style: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        text-align: center;
-    }
-
-    /* ===== NAV BUTTONS ===== */
-    nav {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem;
-        background: #10324F;
-    }
-
-    nav a {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.2rem;
-        min-width: 80px;
-        padding: 0.5rem 1rem;
-        background: #fff8ec;
-        color: #10324F;
-        font-weight: bold;
-        font-size: 0.95rem;
-        text-decoration: none;
-        border-radius: 10px;
-        transition: transform 0.15s;
-    }
-
-    nav a:hover,
-    nav a:focus-visible {
-        transform: translateY(-2px);
-        outline: 3px solid #ffffff;
-    }
-
-    nav svg {
-        width: 40px;
-        height: 40px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        overflow: visible;
-    }
-
-    /* ----- HOME: book opening and closing ----- */
-    .book-left { transform-origin: 20px 20px; }
-
-    nav a:hover .book-left,
-    nav a:focus-visible .book-left {
-        animation: book 1.4s ease-in-out infinite;
-    }
-
-    @keyframes book {
-        0%, 100% { transform: scaleX(1); }
-        50%      { transform: scaleX(0.05); }
-    }
-
-    /* ----- PAGE 1: wind blowing ----- */
-    nav a:hover .wind,
-    nav a:focus-visible .wind {
-        animation: wind 1s linear infinite;
-    }
-    nav a:hover .w2, nav a:focus-visible .w2 { animation-delay: -0.35s; }
-    nav a:hover .w3, nav a:focus-visible .w3 { animation-delay: -0.7s; }
-
-    @keyframes wind {
-        from { stroke-dasharray: 30 60; stroke-dashoffset: 30; }
-        to   { stroke-dasharray: 30 60; stroke-dashoffset: -60; }
-    }
-
-    /* ----- PAGE 2: music ----- */
-    .note { transform-origin: 20px 30px; }
-    .waves { opacity: 0; }
-
-    nav a:hover .note,
-    nav a:focus-visible .note {
-        animation: bounce 0.6s ease-in-out infinite;
-    }
-
-    nav a:hover .waves,
-    nav a:focus-visible .waves {
-        animation: pulse 0.6s ease-in-out infinite;
-    }
-
-    @keyframes bounce {
-        0%, 100% { transform: translateY(0) rotate(-6deg); }
-        50%      { transform: translateY(-5px) rotate(6deg); }
-    }
-
-    @keyframes pulse {
-        0%, 100% { opacity: 0; }
-        50%      { opacity: 1; }
-    }
-
-    /* ----- PAGE 3: hammer smacking ----- */
-    .hammer { transform-origin: 30px 34px; transform: rotate(-5deg); }
-    .spark  { opacity: 0; }
+    /* ----- PAGE 3: hammer smacking an anvil ----- */
+    .hammer { transform-origin: 34px 23.5px; }
+    .anvil  { transform-origin: 11.5px 39px; }
+    .spark  { transform-origin: 11.5px 29px; opacity: 0; }
+    .flash  { transform-origin: 11.5px 30px; opacity: 0; }
 
     nav a:hover .hammer,
     nav a:focus-visible .hammer {
-        animation: smack 0.9s ease-in infinite;
+        animation: smack 1.4s infinite;
+    }
+
+    nav a:hover .anvil,
+    nav a:focus-visible .anvil {
+        animation: anvil-squash 1.4s infinite;
+    }
+
+    nav a:hover .hammer-icon,
+    nav a:focus-visible .hammer-icon {
+        animation: impact-shake 1.4s infinite;
     }
 
     nav a:hover .spark,
     nav a:focus-visible .spark {
-        animation: spark 0.9s linear infinite;
+        animation: spark 1.4s ease-out infinite;
     }
 
+    nav a:hover .flash,
+    nav a:focus-visible .flash {
+        animation: flash 1.4s ease-out infinite;
+    }
+
+    /* raise slowly, tiny pause, then slam down fast, small bounce back */
     @keyframes smack {
-        0%, 40% { transform: rotate(-5deg); }
-        58%     { transform: rotate(-70deg); }
-        68%     { transform: rotate(-62deg); }
-        100%    { transform: rotate(-5deg); }
+        0%   { transform: rotate(0deg);  animation-timing-function: ease-out; }
+        30%  { transform: rotate(48deg); }
+        40%  { transform: rotate(54deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+        52%  { transform: rotate(0deg); }
+        58%  { transform: rotate(7deg);  }
+        64%  { transform: rotate(0deg); }
+        100% { transform: rotate(0deg); }
     }
 
+    /* anvil flattens for a moment when hit */
+    @keyframes anvil-squash {
+        0%, 51%  { transform: scale(1, 1); }
+        53%      { transform: scale(1.06, 0.88); }
+        62%, 100% { transform: scale(1, 1); }
+    }
+
+    /* the whole icon jolts on impact */
+    @keyframes impact-shake {
+        0%, 51%   { transform: translate(0, 0); }
+        53%       { transform: translate(0, 2.5px); }
+        56%       { transform: translate(-2px, -1px); }
+        59%       { transform: translate(1.5px, 1px); }
+        62%, 100% { transform: translate(0, 0); }
+    }
+
+    /* sparks burst outward and fade */
     @keyframes spark {
-        0%, 55% { opacity: 0; }
-        60%     { opacity: 1; }
-        80%, 100% { opacity: 0; }
+        0%, 51%   { opacity: 0; transform: scale(0.3); }
+        53%       { opacity: 1; transform: scale(0.7); }
+        78%, 100% { opacity: 0; transform: scale(1.5); }
     }
 
-    /* respect people who turn off motion in their device settings */
-    @media (prefers-reduced-motion: reduce) {
-        nav a, nav a * { animation: none !important; transition: none !important; }
+    /* bright flash at the point of impact */
+    @keyframes flash {
+        0%, 51%   { opacity: 0; transform: scale(0.4); }
+        53%       { opacity: 0.9; transform: scale(1); }
+        64%, 100% { opacity: 0; transform: scale(1.8); }
     }
-
-    p {
-        max-width: 800px;
-        margin: 1rem auto;
-        padding: 0 1rem;
-        text-align: center;
-    }
-
-    .banner img {
-        display: block;
-        margin: 1rem auto;
-        max-width: 100%;
-        height: auto;
-        border-radius: 6px;
-    }
-
-    .showcase {
-        max-width: 800px;
-        margin: 1rem auto;
-    }
-
-    footer {
-        padding: 1.5rem 1rem;
-        font-size: 0.9rem;
-        text-align: center;
-    }
-</style>
-</head>
-<body>
-
-<nav>
-    <!-- HOME: book -->
-    <a href="index.html">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-            <g class="book-left">
-                <path d="M20 10 L6 12 V32 L20 30 Z"/>
-                <path d="M10 18 H17 M10 23 H17"/>
-            </g>
-            <path d="M20 10 L34 12 V32 L20 30 Z"/>
-            <path d="M23 18 H30 M23 23 H30"/>
-        </svg>
-        <span>Home</span>
-    </a>
-
-    <!-- PAGE 1: wind -->
-    <a href="page1.html">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-            <path class="wind w1" d="M4 14 H24 C30 14 31 6 26 6 C23 6 22 9 24 10"/>
-            <path class="wind w2" d="M4 22 H30 C35 22 35 29 31 29"/>
-            <path class="wind w3" d="M8 31 H20 C24 31 24 36 20 36"/>
-        </svg>
-        <span>Page 1</span>
-    </a>
-
-    <!-- PAGE 2: music -->
-    <a href="page2.html">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-            <g class="note">
-                <ellipse cx="12" cy="29" rx="5" ry="3.5" fill="currentColor"/>
-                <ellipse cx="26" cy="26" rx="5" ry="3.5" fill="currentColor"/>
-                <path d="M17 29 V11 L31 8 V26"/>
-                <path d="M17 15 L31 12"/>
-            </g>
-            <g class="waves">
-                <path d="M35 16 C38 18 38 22 35 24"/>
-                <path d="M3 12 C0 14 0 18 3 20"/>
-            </g>
-        </svg>
-        <span>Page 2</span>
-    </a>
-
-    <!-- PAGE 3: hammer -->
-    <a href="page3.html">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M1 36 H15 V31 H1 Z" fill="currentColor"/>
-            <g class="hammer">
-                <rect x="28" y="13" width="4" height="21" rx="1"/>
-                <rect x="21" y="6" width="18" height="8" rx="2" fill="currentColor"/>
-            </g>
-            <g class="spark">
-                <path d="M8 26 V22 M3 27 L0 24 M13 27 L16 24"/>
-            </g>
-        </svg>
-        <span>Page 3</span>
-    </a>
-</nav>
-
-<h1>"Help I need to study"</h1>
-<p>So you need to study, huh? Don't fear, I have 3 realms of resources to assist with any issues you may have with studying. Need a good playlist? I've got it. Need to cram in an hour of work? I can help. Resources for flashcards? We've got it. Take a second to think about what you need, and explore our options.</p>
-<p>On each page, here's what to expect:</p>
-
-<p>Page 1: Before</p>
-<p>Page 2: Music</p>
-<p>Page 3: Resources</p>
-
-<div class="banner">
-    <img src="Lofi%20girl.jpg" width="800" height="400" alt="Lofi Girl studying at her desk with headphones on">
-</div>
-
-<!-- ===== SHOWCASE ======================================================
-     In Part 7 you paste an interactive graphic BETWEEN the opening <div>
-     and the closing </div> below.
-     ===================================================================== -->
-<div class="showcase"></div>
-
-<footer>Built by LINCOLN JENT &middot; BMIS 235</footer>
-
-</body>
-</html>
