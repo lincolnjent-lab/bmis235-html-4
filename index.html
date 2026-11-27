@@ -1,3 +1,133 @@
+<!DOCTYPE html>
+<!--
+  Author: LINCOLN JENT
+  GU username: YOUR-GU-USERNAME
+  Course: BMIS 235 - HTML-3
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="LINCOLN JENT">
+<title>Home</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+    body {
+        margin: 0;
+        text-align: center;
+        background: #fff8ec;
+        color: #2b1a10;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.6;
+    }
+
+    h1, h2 {
+        color: #2b1a10;
+        text-align: center;
+    }
+
+    ul, li {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: center;
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+        background: #10324F;
+    }
+
+    nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        min-width: 80px;
+        padding: 0.5rem 1rem;
+        background: #fff8ec;
+        color: #10324F;
+        font-weight: bold;
+        font-size: 0.95rem;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: transform 0.15s;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+        transform: translateY(-2px);
+        outline: 3px solid #ffffff;
+    }
+
+    nav svg {
+        width: 40px;
+        height: 40px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        overflow: visible;
+    }
+
+    /* ----- HOME: book opening and closing ----- */
+    .book-left { transform-origin: 20px 20px; }
+
+    nav a:hover .book-left,
+    nav a:focus-visible .book-left {
+        animation: book 1.4s ease-in-out infinite;
+    }
+
+    @keyframes book {
+        0%, 100% { transform: scaleX(1); }
+        50%      { transform: scaleX(0.05); }
+    }
+
+    /* ----- PAGE 1: wind blowing ----- */
+    nav a:hover .wind,
+    nav a:focus-visible .wind {
+        animation: wind 1s linear infinite;
+    }
+    nav a:hover .w2, nav a:focus-visible .w2 { animation-delay: -0.35s; }
+    nav a:hover .w3, nav a:focus-visible .w3 { animation-delay: -0.7s; }
+
+    @keyframes wind {
+        from { stroke-dasharray: 30 60; stroke-dashoffset: 30; }
+        to   { stroke-dasharray: 30 60; stroke-dashoffset: -60; }
+    }
+
+    /* ----- PAGE 2: music ----- */
+    .note { transform-origin: 20px 30px; }
+    .waves { opacity: 0; }
+
+    nav a:hover .note,
+    nav a:focus-visible .note {
+        animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    nav a:hover .waves,
+    nav a:focus-visible .waves {
+        animation: pulse 0.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0) rotate(-6deg); }
+        50%      { transform: translateY(-5px) rotate(6deg); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0; }
+        50%      { opacity: 1; }
+    }
+
     /* ----- PAGE 3: hammer smacking an anvil ----- */
     .hammer { transform-origin: 34px 23.5px; }
     .anvil  { transform-origin: 11.5px 39px; }
@@ -64,8 +194,3 @@
     }
 
     /* bright flash at the point of impact */
-    @keyframes flash {
-        0%, 51%   { opacity: 0; transform: scale(0.4); }
-        53%       { opacity: 0.9; transform: scale(1); }
-        64%, 100% { opacity: 0; transform: scale(1.8); }
-    }
