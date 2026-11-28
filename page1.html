@@ -200,9 +200,124 @@
         64%, 100% { opacity: 0; transform: scale(1.8); }
     }
 
+    /* ===== 10 MINUTE TIMER (side of screen) ===== */
+    .timer {
+        position: fixed;
+        top: 130px;
+        right: 16px;
+        width: 180px;
+        box-sizing: border-box;
+        padding: 1rem 0.8rem;
+        background: #10324F;
+        color: #fff8ec;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(16, 50, 79, 0.3);
+        text-align: center;
+        z-index: 10;
+    }
+
+    .timer-title {
+        margin: 0 0 0.4rem;
+        padding: 0;
+        font-size: 0.95rem;
+        font-weight: bold;
+        color: #fff8ec;
+    }
+
+    .timer-face {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 0.6rem;
+    }
+
+    .timer-face svg {
+        width: 120px;
+        height: 120px;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ring-track {
+        stroke: #fff8ec;
+        stroke-opacity: 0.25;
+        stroke-width: 6;
+    }
+
+    .ring-progress {
+        stroke: #fff8ec;
+        stroke-width: 6;
+        stroke-dasharray: 282.74;
+        stroke-dashoffset: 0;
+        transform: rotate(-90deg);
+        transform-origin: 50px 50px;
+    }
+
+    .timer-readout {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .timer-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .timer button {
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: bold;
+        padding: 0.4rem 0.8rem;
+        background: #fff8ec;
+        color: #10324F;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.15s;
+    }
+
+    .timer button:hover,
+    .timer button:focus-visible {
+        transform: translateY(-2px);
+        outline: 3px solid #ffffff;
+    }
+
+    .timer-stop {
+        display: none;
+        width: 100%;
+        margin-top: 0.6rem;
+    }
+
+    .timer.done .timer-stop { display: block; }
+    .timer.done .ring-progress { stroke: #8fd3ff; }
+
+    .timer-status {
+        min-height: 1.4em;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        font-size: 0.85rem;
+        max-width: none;
+    }
+
+    /* on narrower screens there is no room at the side, so it sits in the page */
+    @media (max-width: 1250px) {
+        .timer {
+            position: static;
+            margin: 1rem auto;
+        }
+    }
+
     /* respect people who turn off motion in their device settings */
     @media (prefers-reduced-motion: reduce) {
-        nav a, nav a * { animation: none !important; transition: none !important; }
+        nav a, nav a *, .timer, .timer * { animation: none !important; transition: none !important; }
     }
 
     p {
@@ -301,8 +416,34 @@
     </a>
 </nav>
 
+<!-- ===== 10 MINUTE TIMER ===== -->
+<aside class="timer" id="timer" aria-label="10 minute timer">
+    <h2 class="timer-title">10 Minute Timer</h2>
+
+    <div class="timer-face">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-track" cx="50" cy="50" r="45"/>
+            <circle class="ring-progress" id="timer-ring" cx="50" cy="50" r="45"/>
+        </svg>
+        <div class="timer-readout" id="timer-readout">10:00</div>
+    </div>
+
+    <div class="timer-buttons">
+        <button type="button" id="timer-start">Start</button>
+        <button type="button" id="timer-reset">Reset</button>
+    </div>
+
+    <button type="button" class="timer-stop" id="timer-stop">Stop song</button>
+
+    <!-- read aloud by screen readers only when something changes (not every second) -->
+    <p class="timer-status" id="timer-status" role="status" aria-live="polite"></p>
+
+    <!-- put your song file in the same folder as this page and name it timer-song.mp3 -->
+    <audio id="timer-song" src="timer-song.mp3" preload="auto"></audio>
+</aside>
+
 <h1>Before you start - Take 10 Minutes</h1>
-<p>Meditation isn't for everybody, but this interesting "trick" actually accellerates anything you prepare for. Read James DeGraaf's tale on how starving your brain of dopamine affects you. </p>
+<p>Meditation isn't for everybody, but this interesting "trick" actually accelerates anything you prepare for. Read James DeGraaf's tale on how starving your brain of dopamine affects you. </p>
 <a href="https://bluemarblereview.com/go-stare-at-a-wall/" target="_blank" rel="noopener noreferrer">Read: Go Stare at a Wall (opens in a new tab)</a>
 <p>or</p>
   <h2>I Tried the World's Simplest Productivity Trick</h2>
@@ -324,6 +465,152 @@
 <div class="showcase"></div>
 
 <footer>Built by LINCOLN JENT &middot; BMIS 235</footer>
+
+<script>
+(function () {
+    var TOTAL_MS = 10 * 60 * 1000;      // change the 10 to change the length
+    var CIRC = 2 * Math.PI * 45;        // length of the progress ring
+
+    var box     = document.getElementById('timer');
+    var ring    = document.getElementById('timer-ring');
+    var readout = document.getElementById('timer-readout');
+    var startBtn = document.getElementById('timer-start');
+    var resetBtn = document.getElementById('timer-reset');
+    var stopBtn  = document.getElementById('timer-stop');
+    var status   = document.getElementById('timer-status');
+    var song     = document.getElementById('timer-song');
+
+    var remaining = TOTAL_MS;   // milliseconds left
+    var endTime = 0;            // clock time when the timer will hit zero
+    var interval = null;
+    var running = false;
+
+    var audioCtx = null;        // used for the backup melody
+    var melodyNodes = [];
+
+    function draw() {
+        var secs = Math.ceil(remaining / 1000);
+        var m = Math.floor(secs / 60);
+        var s = secs % 60;
+        readout.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        ring.style.strokeDashoffset = CIRC * (1 - remaining / TOTAL_MS);
+    }
+
+    /* ----- sound ----- */
+
+    // Browsers only allow sound after a click, so we "unlock" audio when Start is pressed.
+    function unlockAudio() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC && !audioCtx) { audioCtx = new AC(); }
+            if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+        } catch (e) {}
+
+        try {
+            song.muted = true;
+            var p = song.play();
+            if (p && p.then) {
+                p.then(function () {
+                    song.pause();
+                    song.currentTime = 0;
+                    song.muted = false;
+                }).catch(function () { song.muted = false; });
+            }
+        } catch (e) { song.muted = false; }
+    }
+
+    // Backup song: a short happy melody made in the browser, used if timer-song.mp3 is missing
+    function playMelody() {
+        if (!audioCtx) { return; }
+        var notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1046.5];
+        var t = audioCtx.currentTime + 0.1;
+        notes.forEach(function (freq, i) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, t + i * 0.35);
+            gain.gain.linearRampToValueAtTime(0.25, t + i * 0.35 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.35 + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t + i * 0.35);
+            osc.stop(t + i * 0.35 + 0.65);
+            melodyNodes.push(osc);
+        });
+    }
+
+    function playSong() {
+        var p;
+        try { p = song.play(); } catch (e) { playMelody(); return; }
+        if (p && p.catch) { p.catch(playMelody); }
+    }
+
+    function stopSong() {
+        song.pause();
+        song.currentTime = 0;
+        melodyNodes.forEach(function (osc) { try { osc.stop(); } catch (e) {} });
+        melodyNodes = [];
+    }
+
+    /* ----- timer ----- */
+
+    function finish() {
+        clearInterval(interval);
+        running = false;
+        remaining = 0;
+        draw();
+        box.classList.add('done');
+        startBtn.textContent = 'Start';
+        status.textContent = "Time's up!";
+        playSong();
+    }
+
+    function tick() {
+        remaining = endTime - Date.now();
+        if (remaining <= 0) { finish(); } else { draw(); }
+    }
+
+    function start() {
+        unlockAudio();
+        if (remaining <= 0) { reset(); }
+        endTime = Date.now() + remaining;
+        running = true;
+        interval = setInterval(tick, 250);
+        startBtn.textContent = 'Pause';
+        status.textContent = 'Timer started';
+    }
+
+    function pause() {
+        clearInterval(interval);
+        running = false;
+        startBtn.textContent = 'Resume';
+        status.textContent = 'Paused';
+    }
+
+    function reset() {
+        clearInterval(interval);
+        running = false;
+        remaining = TOTAL_MS;
+        box.classList.remove('done');
+        stopSong();
+        startBtn.textContent = 'Start';
+        status.textContent = '';
+        draw();
+    }
+
+    startBtn.addEventListener('click', function () {
+        if (running) { pause(); } else { start(); }
+    });
+    resetBtn.addEventListener('click', reset);
+    stopBtn.addEventListener('click', function () {
+        stopSong();
+        status.textContent = 'Song stopped';
+    });
+
+    draw();
+})();
+</script>
 
 </body>
 </html>
