@@ -69,4 +69,215 @@
     #catsays .cs-cat{width:200px;height:200px;margin:0 auto .6rem;border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--navy)}
     #catsays .cs-cat img{width:100%;height:100%;object-fit:cover;display:block}
     #catsays .cs-time{margin:.2rem 0 .5rem;font-size:2.4rem;font-weight:bold;font-variant-numeric:tabular-nums}
-    #catsays .cs-bar{height:16px;margin-bottom:.9rem;bord
+    #catsays .cs-bar{height:16px;margin-bottom:.9rem;border-radius:8px;background:#e5dfd0;overflow:hidden}
+    #catsays .cs-fill{height:100%;width:0;border-radius:8px;background:var(--flame);transition:width .3s linear}
+    #catsays .cs-win{margin-bottom:.9rem;padding:.7rem;background:#fff;border:2px solid var(--flame);border-radius:14px;font-weight:bold}
+    #catsays .cs-btn{display:block;width:100%;padding:.8rem;font:inherit;font-weight:bold;font-size:1.1rem;color:#fff;background:var(--navy);border:0;border-bottom:5px solid var(--navy-d);border-radius:14px;cursor:pointer}
+    #catsays .cs-btn:active{transform:translateY(4px);border-bottom-width:1px}
+    #catsays .cs-btn.alt{color:var(--navy);background:#fff;border:2px solid var(--line);border-bottom-width:5px}
+    #catsays .cs-link{margin-top:.8rem;padding:.2rem;font:inherit;font-size:.8rem;color:var(--navy);background:none;border:0;text-decoration:underline;cursor:pointer}
+    #catsays button:focus-visible{outline:3px solid var(--flame);outline-offset:3px}
+    #catsays:not([data-state=idle]) .s-idle,#catsays:not([data-state=run]) .s-run,#catsays:not([data-state=done]) .s-done,#catsays[data-state=done] .cs-timer{display:none}
+    #catsays[data-state=idle] .cs-cat{animation:csbob 2.4s ease-in-out infinite}
+    #catsays[data-state=done] .cs-cat{animation:csjump .6s ease-out 3}
+    @keyframes csbob{50%{transform:translateY(-6px)}}
+    @keyframes csjump{40%{transform:translateY(-22px) scale(1.04)}}
+    @media (prefers-reduced-motion:reduce){#catsays *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html"><img src="img/home.png" alt="Home"></a>
+    <a href="page1.html"><img src="img/page1.png" alt="Film 1"></a>
+    <a href="page2.html"><img src="img/page2.png" alt="Film 2"></a>
+    <a href="page3.html"><img src="img/page3.png" alt="Film 3"></a>
+</nav>
+
+<section id="catsays" data-state="idle" aria-label="Cat Says, a daily wall-staring game">
+  <h2>Cat Says</h2>
+
+  <div class="cs-stats">
+    <div class="cs-stat">🔥 <span id="cs-streak">0</span><small>day streak</small></div>
+    <div class="cs-stat">⭐ <span id="cs-points">0</span><small>points</small></div>
+    <div class="cs-stat">🏆 <span id="cs-best">0</span><small>best streak</small></div>
+  </div>
+
+  <div class="cs-week" id="cs-week" aria-label="Last 7 days"></div>
+
+  <p class="cs-bubble" id="cs-say" role="status" aria-live="polite">Cat says: Pick a wall and take 10 minutes to focus. I believe in you!</p>
+
+  <div class="cs-cat"><img src="Funny_cat.png" alt="Cat Says mascot: a gray cat staring straight ahead"></div>
+
+  <div class="cs-timer">
+    <div class="cs-time" id="cs-time">10:00</div>
+    <div class="cs-bar"><div class="cs-fill" id="cs-fill"></div></div>
+  </div>
+
+  <div class="cs-win s-done" id="cs-win"></div>
+
+  <button type="button" class="cs-btn s-idle" id="cs-start">Start staring</button>
+  <button type="button" class="cs-btn alt s-run" id="cs-quit">Give up</button>
+  <button type="button" class="cs-btn s-done" id="cs-next">Continue</button>
+  <button type="button" class="cs-link" id="cs-reset">Reset my progress</button>
+</section>
+
+<footer>Built by LINCOLN JENT &middot; BMIS 235</footer>
+
+<script>
+(function () {
+  var MINUTES = 10;                       // change to 1 to test quickly
+  var TOTAL = MINUTES * 60000, KEY = 'catsays_v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('catsays'), say = $('cs-say');
+
+  var CHEERS = [
+    "Cat says: You did it! I'm so proud of you!",
+    "Cat says: Ten whole minutes! You are amazing!",
+    "Cat says: Better attention span = better work. You just trained yours!",
+    "Cat says: Wow, what focus! I knew you could do it!",
+    "Cat says: Distractions didn't stand a chance. Great job!",
+    "Cat says: Calm, focused, and unstoppable. Purr-fect!",
+    "Cat says: Your mind is fresh and ready. Go study, you've got this!",
+    "Cat says: I'm cheering for you right now. Keep it up!",
+    "Cat says: Another day done! Keep that streak burning, I believe in you!",
+    "Cat says: Ten minutes well spent. Treats for you, in spirit!"
+  ];
+  var NUDGES = {
+    1: "Cat says: One minute down. You're doing great!",
+    3: "Cat says: Feel like checking your phone? That's normal. Let it pass, you've got this!",
+    5: "Cat says: Halfway there! I believe in you!",
+    7: "Cat says: Almost there. Better attention span = better work!",
+    9: "Cat says: One minute left. You're so close!"
+  };
+
+  var S = { days: [], best: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && Array.isArray(saved.days)) { S = { days: saved.days, best: saved.best || 0 }; }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function has(k) { return S.days.indexOf(k) !== -1; }
+  function streak() {
+    var d = new Date(), n = 0;
+    if (!has(key(d))) { d.setDate(d.getDate() - 1); }   // today not done yet: streak still alive from yesterday
+    while (has(key(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  function render() {
+    var st = streak();
+    $('cs-streak').textContent = st;
+    $('cs-points').textContent = S.days.length;     // 1 point for each day completed
+    $('cs-best').textContent = Math.max(S.best, st);
+    var html = '', i, d, k, letters = ['S','M','T','W','T','F','S'];
+    for (i = 6; i >= 0; i--) {
+      d = new Date(); d.setDate(d.getDate() - i); k = key(d);
+      html += '<span class="cs-day' + (has(k) ? ' on' : '') + (i === 0 ? ' today' : '') + '">' + letters[d.getDay()] +
+              '<span class="cs-dot">' + (has(k) ? '✓' : '') + '</span></span>';
+    }
+    $('cs-week').innerHTML = html;
+  }
+
+  function idleLine() {
+    var st = streak();
+    if (has(key(new Date()))) { return "Cat says: You already did it today. Great work! Come back tomorrow to keep your streak!"; }
+    if (st > 0) { return "Cat says: " + st + "-day streak! Let's keep it going. You've got this!"; }
+    return "Cat says: Pick a wall and take 10 minutes to focus. I believe in you!";
+  }
+
+  function clock(ms) {
+    var s = Math.ceil(Math.max(ms, 0) / 1000);
+    return Math.floor(s / 60) + ':' + pad(s % 60);
+  }
+
+  var running = false, elapsed = 0, last = 0, timer = null, minuteShown = 0, left = false, lastCheer = -1;
+
+  function show(state) { box.setAttribute('data-state', state); }
+
+  function tick() {
+    var now = Date.now();
+    if (!document.hidden) { elapsed += now - last; }  // time only counts while this tab is on screen
+    last = now;
+    $('cs-time').textContent = clock(TOTAL - elapsed);
+    $('cs-fill').style.width = Math.min(100, elapsed / TOTAL * 100) + '%';
+    var m = Math.floor(elapsed / 60000);
+    if (m > minuteShown && NUDGES[m] && m < MINUTES) { say.textContent = NUDGES[m]; }
+    minuteShown = Math.max(minuteShown, m);
+    if (elapsed >= TOTAL) { finish(); }
+  }
+
+  function begin() {
+    elapsed = 0; minuteShown = 0; left = false; last = Date.now(); running = true;
+    say.textContent = "Cat says: Phone down, eyes on the wall. You've got this!";
+    show('run');
+    timer = setInterval(tick, 250);
+  }
+
+  function stop() { clearInterval(timer); running = false; }
+
+  function finish() {
+    stop();
+    var today = key(new Date()), firstToday = !has(today);
+    if (firstToday) { S.days.push(today); }
+    S.best = Math.max(S.best, streak());
+    save(); render();
+    var i; do { i = Math.floor(Math.random() * CHEERS.length); } while (i === lastCheer);
+    lastCheer = i;
+    say.textContent = CHEERS[i];
+    $('cs-win').textContent = firstToday
+      ? "+1 point! 🔥 " + streak() + "-day streak"
+      : "You already earned today's point. Come back tomorrow! 🔥 " + streak() + "-day streak";
+    show('done');
+  }
+
+  function backToIdle() {
+    $('cs-time').textContent = clock(TOTAL);
+    $('cs-fill').style.width = '0';
+    say.textContent = idleLine();
+    show('idle');
+  }
+
+  $('cs-start').addEventListener('click', begin);
+  $('cs-next').addEventListener('click', backToIdle);
+  $('cs-quit').addEventListener('click', function () {
+    if (confirm("Cat says: Are you sure? You're doing great. No point if you stop now.")) {
+      stop(); backToIdle();
+      say.textContent = "Cat says: That's okay! Every try counts. I'll be here when you're ready.";
+    }
+  });
+  $('cs-reset').addEventListener('click', function () {
+    if (!running && confirm("Reset your streak and points? This can't be undone.")) {
+      S = { days: [], best: 0 }; save(); render(); backToIdle();
+    }
+  });
+
+  // gentle reminders so people stay put
+  window.addEventListener('beforeunload', function (e) {
+    if (running) { e.preventDefault(); e.returnValue = ''; }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!running) { return; }
+    if (document.hidden) { left = true; }
+    else if (left) { left = false; say.textContent = "Cat says: Welcome back! Your timer paused. Let's get back to it together."; }
+  });
+  document.addEventListener('click', function (e) {
+    if (!running || !e.target.closest) { return; }
+    var a = e.target.closest('a[href]');
+    if (!a || a.getAttribute('href').charAt(0) === '#' || a.target === '_blank') { return; }
+    if (!confirm("Cat says: Stay with me! You're doing great. Leave anyway and lose this session?")) {
+      e.preventDefault(); e.stopPropagation();
+    } else { stop(); }
+  }, true);
+
+  render();
+  $('cs-time').textContent = clock(TOTAL);
+  say.textContent = idleLine();
+})();
+</script>
+
+</body>
+</html>
