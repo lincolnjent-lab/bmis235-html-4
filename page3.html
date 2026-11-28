@@ -17,36 +17,180 @@
         margin: 0;
         text-align: center;
         background: #fff8ec;
-        color: #842c4d;
+        color: #2b1a10;
         font-family: Georgia, "Times New Roman", serif;
         line-height: 1.6;
-    }
-
-    nav {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 1rem;
-        padding: 1rem;
-        background: #B31765;
-    }
-
-    nav img {
-        height: 48px;
-        width: auto;
-        display: block;
-        border-radius: 6px;
-    }
-
-    nav a:hover img,
-    nav a:focus img {
-        outline: 3px solid #ffffff;
     }
 
     footer {
         padding: 1.5rem 1rem;
         font-size: 0.9rem;
         text-align: center;
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+        background: #10324F;
+    }
+
+    nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        min-width: 80px;
+        padding: 0.5rem 1rem;
+        background: #fff8ec;
+        color: #10324F;
+        font-weight: bold;
+        font-size: 0.95rem;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: transform 0.15s;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+        transform: translateY(-2px);
+        outline: 3px solid #ffffff;
+    }
+
+    nav svg {
+        width: 40px;
+        height: 40px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        overflow: visible;
+    }
+
+    /* ----- HOME: book opening and closing ----- */
+    .book-left { transform-origin: 20px 20px; }
+
+    nav a:hover .book-left,
+    nav a:focus-visible .book-left {
+        animation: book 1.4s ease-in-out infinite;
+    }
+
+    @keyframes book {
+        0%, 100% { transform: scaleX(1); }
+        50%      { transform: scaleX(0.05); }
+    }
+
+    /* ----- PAGE 1: wind blowing ----- */
+    nav a:hover .wind,
+    nav a:focus-visible .wind {
+        animation: wind 1s linear infinite;
+    }
+    nav a:hover .w2, nav a:focus-visible .w2 { animation-delay: -0.35s; }
+    nav a:hover .w3, nav a:focus-visible .w3 { animation-delay: -0.7s; }
+
+    @keyframes wind {
+        from { stroke-dasharray: 30 60; stroke-dashoffset: 30; }
+        to   { stroke-dasharray: 30 60; stroke-dashoffset: -60; }
+    }
+
+    /* ----- PAGE 2: music ----- */
+    .note { transform-origin: 20px 30px; }
+    .waves { opacity: 0; }
+
+    nav a:hover .note,
+    nav a:focus-visible .note {
+        animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    nav a:hover .waves,
+    nav a:focus-visible .waves {
+        animation: pulse 0.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0) rotate(-6deg); }
+        50%      { transform: translateY(-5px) rotate(6deg); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0; }
+        50%      { opacity: 1; }
+    }
+
+    /* ----- PAGE 3: hammer smacking an anvil ----- */
+    .hammer { transform-origin: 34px 23.5px; }
+    .anvil  { transform-origin: 11.5px 39px; }
+    .spark  { transform-origin: 11.5px 29px; opacity: 0; }
+    .flash  { transform-origin: 11.5px 30px; opacity: 0; }
+
+    nav a:hover .hammer,
+    nav a:focus-visible .hammer {
+        animation: smack 1.4s infinite;
+    }
+
+    nav a:hover .anvil,
+    nav a:focus-visible .anvil {
+        animation: anvil-squash 1.4s infinite;
+    }
+
+    nav a:hover .hammer-icon,
+    nav a:focus-visible .hammer-icon {
+        animation: impact-shake 1.4s infinite;
+    }
+
+    nav a:hover .spark,
+    nav a:focus-visible .spark {
+        animation: spark 1.4s ease-out infinite;
+    }
+
+    nav a:hover .flash,
+    nav a:focus-visible .flash {
+        animation: flash 1.4s ease-out infinite;
+    }
+
+    @keyframes smack {
+        0%   { transform: rotate(0deg);  animation-timing-function: ease-out; }
+        30%  { transform: rotate(48deg); }
+        40%  { transform: rotate(54deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+        52%  { transform: rotate(0deg); }
+        58%  { transform: rotate(7deg);  }
+        64%  { transform: rotate(0deg); }
+        100% { transform: rotate(0deg); }
+    }
+
+    @keyframes anvil-squash {
+        0%, 51%  { transform: scale(1, 1); }
+        53%      { transform: scale(1.06, 0.88); }
+        62%, 100% { transform: scale(1, 1); }
+    }
+
+    @keyframes impact-shake {
+        0%, 51%   { transform: translate(0, 0); }
+        53%       { transform: translate(0, 2.5px); }
+        56%       { transform: translate(-2px, -1px); }
+        59%       { transform: translate(1.5px, 1px); }
+        62%, 100% { transform: translate(0, 0); }
+    }
+
+    @keyframes spark {
+        0%, 51%   { opacity: 0; transform: scale(0.3); }
+        53%       { opacity: 1; transform: scale(0.7); }
+        78%, 100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    @keyframes flash {
+        0%, 51%   { opacity: 0; transform: scale(0.4); }
+        53%       { opacity: 0.9; transform: scale(1); }
+        64%, 100% { opacity: 0; transform: scale(1.8); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        nav a, nav a * { animation: none !important; transition: none !important; }
     }
 
     /* ===== CAT SAYS GAME ===== */
@@ -88,10 +232,65 @@
 <body>
 
 <nav>
-    <a href="index.html"><img src="img/home.png" alt="Home"></a>
-    <a href="page1.html"><img src="img/page1.png" alt="Film 1"></a>
-    <a href="page2.html"><img src="img/page2.png" alt="Film 2"></a>
-    <a href="page3.html"><img src="img/page3.png" alt="Film 3"></a>
+    <!-- HOME: book -->
+    <a href="index.html">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+            <g class="book-left">
+                <path d="M20 10 L6 12 V32 L20 30 Z"/>
+                <path d="M10 18 H17 M10 23 H17"/>
+            </g>
+            <path d="M20 10 L34 12 V32 L20 30 Z"/>
+            <path d="M23 18 H30 M23 23 H30"/>
+        </svg>
+        <span>Home</span>
+    </a>
+
+    <!-- PAGE 1: wind -->
+    <a href="page1.html">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path class="wind w1" d="M4 14 H24 C30 14 31 6 26 6 C23 6 22 9 24 10"/>
+            <path class="wind w2" d="M4 22 H30 C35 22 35 29 31 29"/>
+            <path class="wind w3" d="M8 31 H20 C24 31 24 36 20 36"/>
+        </svg>
+        <span>Page 1</span>
+    </a>
+
+    <!-- PAGE 2: music -->
+    <a href="page2.html">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+            <g class="note">
+                <ellipse cx="12" cy="29" rx="5" ry="3.5" fill="currentColor"/>
+                <ellipse cx="26" cy="26" rx="5" ry="3.5" fill="currentColor"/>
+                <path d="M17 29 V11 L31 8 V26"/>
+                <path d="M17 15 L31 12"/>
+            </g>
+            <g class="waves">
+                <path d="M35 16 C38 18 38 22 35 24"/>
+                <path d="M3 12 C0 14 0 18 3 20"/>
+            </g>
+        </svg>
+        <span>Page 2</span>
+    </a>
+
+    <!-- PAGE 3: hammer + anvil -->
+    <a href="page3.html">
+        <svg class="hammer-icon" viewBox="0 0 40 40" aria-hidden="true">
+            <g class="anvil" fill="currentColor" stroke="none">
+                <rect x="1" y="30" width="21" height="3.5" rx="1"/>
+                <path d="M6 33.5 H17 L16 36 H7 Z"/>
+                <rect x="3" y="36" width="17" height="3" rx="1"/>
+            </g>
+            <circle class="flash" cx="11.5" cy="30" r="4" fill="currentColor" stroke="none"/>
+            <g class="spark">
+                <path d="M7 29 L2 24 M6 30 L0 29 M16 29 L21 24 M17 30 L23 29"/>
+            </g>
+            <g class="hammer">
+                <rect x="15" y="22" width="19" height="3" rx="1"/>
+                <rect x="8" y="17" width="7" height="13" rx="1.5" fill="currentColor"/>
+            </g>
+        </svg>
+        <span>Page 3</span>
+    </a>
 </nav>
 
 <section id="catsays" data-state="idle" aria-label="Cat Says, a daily wall-staring game">
@@ -107,7 +306,7 @@
 
   <p class="cs-bubble" id="cs-say" role="status" aria-live="polite">Cat says: Pick a wall and take 10 minutes to focus. I believe in you!</p>
 
-  <div class="cs-cat"><img src="Funny cat.png" alt="Cat Says mascot: a gray cat staring straight ahead"></div>
+  <div class="cs-cat"><img src="Funny_cat.png" alt="Cat Says mascot: a gray cat staring straight ahead"></div>
 
   <div class="cs-timer">
     <div class="cs-time" id="cs-time">10:00</div>
